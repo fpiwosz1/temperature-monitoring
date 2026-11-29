@@ -1,2 +1,4 @@
 .idea
 frontend/.env
+infrastructure/.env.dev
+infrastructure/.env.prod

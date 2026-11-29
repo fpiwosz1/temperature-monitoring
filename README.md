@@ -44,6 +44,8 @@ flowchart LR
 
 ## Data model
 
+![Database diagram](docs/erd.png)
+
 - **users:** `id`, `username` (unique), `password_hash` (bcrypt)
 - **series:** `id`, `name`, `description`, `min_value`, `max_value`, `color`, `unit` (default °C)
 - **measurements:** `id`, `series_id` (foreign key, cascade delete), `value`, `timestamp` (UTC), `label`
@@ -54,8 +56,10 @@ Requirements: Docker and Node.js 20+.
 
 ```bash
 cd infrastructure
+cp .env.dev.example .env.dev
 ./start-dev.sh        # PostgreSQL, auth-service and temperature-service in Docker
 cd ../frontend
+cp .env.example .env
 npm install
 npm run dev           # http://localhost:5173
 ```
@@ -72,7 +76,7 @@ docker exec -i postgres psql -U postgres -d temperature_monitoring < infrastruct
 
 Stop everything with `./end.sh` in `infrastructure/`.
 
-The files `infrastructure/.env.dev` and `infrastructure/.env.prod` contain development defaults and placeholders. Set a real `JWT_SECRET` before deploying anywhere.
+The `.env.*.example` files hold development defaults and placeholders. Before deploying, copy `infrastructure/.env.prod.example` to `.env.prod`, set your domain, and generate a real `JWT_SECRET` (at least 32 characters).
 
 ## Deployment
 
@@ -84,6 +88,6 @@ The app ran on an AWS EC2 instance (t3.medium) through `infrastructure/start.sh`
 auth-service/          authentication microservice (Micronaut)
 temperature-service/   series and measurements microservice (Micronaut)
 frontend/              React SPA (Vite)
-infrastructure/        Docker Compose files, Caddyfile, .env files, SQL schema and seed data, start/stop scripts
-docs/screenshots/      images used in this README
+infrastructure/        Docker Compose files, Caddyfile, .env templates, SQL schema and seed data, start/stop scripts
+docs/                  screenshots and the database diagram used in this README
 ```
