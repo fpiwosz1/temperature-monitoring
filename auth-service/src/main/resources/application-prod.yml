@@ -9,4 +9,4 @@ micronaut:
 auth:
   cookie:
     secure: true
-    same-site: None
+    same-site: Strict

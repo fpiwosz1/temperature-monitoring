@@ -2,7 +2,6 @@ package edu.pw.auth.application;
 
 import java.util.Optional;
 
-import edu.pw.auth.adapters.in.web.dto.AuthResponse;
 import edu.pw.auth.adapters.out.persistence.UserRepository;
 import edu.pw.auth.adapters.out.security.JwtService;
 import edu.pw.auth.adapters.out.security.PasswordService;
@@ -37,7 +36,7 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
-    public AuthResponse login(String username, String password) {
+    public AuthTokens login(String username, String password) {
         UserEntity user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
@@ -46,12 +45,12 @@ public class AuthService implements AuthUseCase {
         }
         String access = jwtService.generateAccessToken(user.getId(), user.getUsername());
         String refresh = jwtService.generateRefreshToken(user.getId());
-        return new AuthResponse(access, refresh, jwtService.getAccessTokenExpirationMs());
+        return new AuthTokens(access, refresh, jwtService.getAccessTokenExpirationMs());
     }
 
     @Override
-    public AuthResponse refresh(String refreshToken) {
-        Optional<Claims> claimsOpt = jwtService.parseClaims(refreshToken);
+    public AuthTokens refresh(String refreshToken) {
+        Optional<Claims> claimsOpt = jwtService.parseRefreshToken(refreshToken);
         if (claimsOpt.isEmpty()) {
             throw new IllegalArgumentException("Invalid refresh token");
         }
@@ -61,7 +60,7 @@ public class AuthService implements AuthUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String newAccess = jwtService.generateAccessToken(user.getId(), user.getUsername());
         String newRefresh = jwtService.generateRefreshToken(user.getId());
-        return new AuthResponse(newAccess, newRefresh, jwtService.getAccessTokenExpirationMs());
+        return new AuthTokens(newAccess, newRefresh, jwtService.getAccessTokenExpirationMs());
     }
 
     @Override

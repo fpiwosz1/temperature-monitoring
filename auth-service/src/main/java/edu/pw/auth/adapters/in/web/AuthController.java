@@ -14,6 +14,7 @@ import edu.pw.auth.adapters.in.web.dto.RegisterRequest;
 import edu.pw.auth.adapters.in.web.dto.UserDto;
 import edu.pw.auth.adapters.in.web.mapper.UserMapper;
 import edu.pw.auth.adapters.out.security.JwtService;
+import edu.pw.auth.application.AuthTokens;
 import edu.pw.auth.application.AuthUseCase;
 import edu.pw.auth.config.AuthCookieProperties;
 import edu.pw.auth.domain.model.UserEntity;
@@ -60,10 +61,9 @@ public class AuthController implements AuthApi {
     public HttpResponse<AuthResponse> login(LoginRequest req) {
         try {
             log.info("Logging in user: {}", req.username());
-            AuthResponse resp = authUseCase.login(req.username(), req.password());
-            Cookie refreshCookie = getRefreshCookie(resp);
-            return HttpResponse.ok(resp)
-                    .cookie(refreshCookie);
+            AuthTokens tokens = authUseCase.login(req.username(), req.password());
+            return HttpResponse.ok(toResponse(tokens))
+                    .cookie(getRefreshCookie(tokens));
         } catch (IllegalArgumentException e) {
             return HttpResponse.unauthorized();
         }
@@ -78,10 +78,9 @@ public class AuthController implements AuthApi {
             return HttpResponse.unauthorized();
         }
         try {
-            AuthResponse resp = authUseCase.refresh(cookie.getValue());
-            Cookie refreshCookie = getRefreshCookie(resp);
-            return HttpResponse.ok(resp)
-                    .cookie(refreshCookie);
+            AuthTokens tokens = authUseCase.refresh(cookie.getValue());
+            return HttpResponse.ok(toResponse(tokens))
+                    .cookie(getRefreshCookie(tokens));
         } catch (IllegalArgumentException e) {
             return HttpResponse.unauthorized();
         }
@@ -94,7 +93,7 @@ public class AuthController implements AuthApi {
         }
         log.info("Changing password");
         String token = authorization.substring(7);
-        Optional<Claims> claimsOpt = jwtService.parseClaims(token);
+        Optional<Claims> claimsOpt = jwtService.parseAccessToken(token);
         if (claimsOpt.isEmpty()) {
             return HttpResponse.unauthorized();
         }
@@ -125,8 +124,12 @@ public class AuthController implements AuthApi {
                 .cookie(clear);
     }
 
-    private Cookie getRefreshCookie(AuthResponse response) {
-        Cookie refreshCookie = Cookie.of(REFRESH_TOKEN_COOKIE_NAME, response.refreshToken())
+    private static AuthResponse toResponse(AuthTokens tokens) {
+        return new AuthResponse(tokens.accessToken(), tokens.accessTokenExpiresInMs());
+    }
+
+    private Cookie getRefreshCookie(AuthTokens tokens) {
+        Cookie refreshCookie = Cookie.of(REFRESH_TOKEN_COOKIE_NAME, tokens.refreshToken())
                 .httpOnly(true)
                 .secure(cookieProps.isSecure())
                 .sameSite(cookieProps.getSameSite())

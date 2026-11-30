@@ -28,7 +28,7 @@ export async function login(username, password) {
     body: JSON.stringify({ username, password }),
   });
   if (!res.ok) throw new Error("Invalid credentials");
-  return res.json(); // { accessToken, refreshToken?, expiresInMs }
+  return res.json(); // { accessToken, expiresInMs }; the refresh token arrives as an HttpOnly cookie
 }
 
 export async function refresh() {
@@ -37,7 +37,7 @@ export async function refresh() {
     credentials: "include",
   });
   if (!res.ok) throw new Error("Refresh failed");
-  return res.json(); // { accessToken, refreshToken?, expiresInMs }
+  return res.json(); // { accessToken, expiresInMs }
 }
 
 export async function logout() {

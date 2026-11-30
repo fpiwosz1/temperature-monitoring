@@ -53,21 +53,4 @@ CREATE TRIGGER trigger_validate_measurement_value
     FOR EACH ROW
     EXECUTE FUNCTION validate_measurement_value();
 
--- db users
-CREATE USER authuser WITH PASSWORD 'auth_password';
-CREATE USER tempuser WITH PASSWORD 'temp_password';
-
-GRANT CONNECT ON DATABASE temperature_monitoring TO authuser;
-GRANT CONNECT ON DATABASE temperature_monitoring TO tempuser;
-
-GRANT USAGE ON SCHEMA public TO authuser;
-GRANT USAGE ON SCHEMA public TO tempuser;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE users TO authuser;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE series TO tempuser;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE measurements TO tempuser;
-
-GRANT USAGE, SELECT ON SEQUENCE users_id_seq TO authuser;
-GRANT USAGE, SELECT ON SEQUENCE series_id_seq TO tempuser;
-GRANT USAGE, SELECT ON SEQUENCE measurements_id_seq TO tempuser;
+-- the application users and their grants are created by create-app-users.sh

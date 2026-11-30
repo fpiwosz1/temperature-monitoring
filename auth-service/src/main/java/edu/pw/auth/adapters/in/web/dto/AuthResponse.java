@@ -5,6 +5,5 @@ import io.micronaut.serde.annotation.Serdeable;
 @Serdeable
 public record AuthResponse(
         String accessToken,
-        String refreshToken,
         long expiresInMs
 ) {}

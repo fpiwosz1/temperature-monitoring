@@ -247,7 +247,6 @@ components:
       required:
       - color
       - description
-      - icon
       - maxValue
       - minValue
       - name
@@ -263,8 +262,6 @@ components:
         maxValue:
           type: number
         color:
-          type: string
-        icon:
           type: string
         unit:
           type: string
@@ -294,7 +291,6 @@ components:
       required:
       - color
       - description
-      - icon
       - id
       - maxValue
       - minValue
@@ -314,8 +310,6 @@ components:
         maxValue:
           type: number
         color:
-          type: string
-        icon:
           type: string
         unit:
           type: string

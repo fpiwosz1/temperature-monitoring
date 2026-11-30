@@ -92,7 +92,7 @@ public class SeriesController implements SeriesApi {
     private boolean isAuthorized(String authorization) {
         if (authorization == null || !authorization.startsWith("Bearer "))
             return false;
-        return jwtService.parseClaims(authorization.substring(7))
+        return jwtService.parseAccessToken(authorization.substring(7))
                 .isPresent();
     }
 }

@@ -27,8 +27,8 @@ flowchart LR
     T --> P
 ```
 
-- **auth-service:** registration, login, logout and password change. Issues short-lived JWT access tokens (HS256) and refresh tokens via a cookie. Passwords are stored as bcrypt hashes.
-- **temperature-service:** CRUD for series and measurements, filtering by time and series, and range validation. It verifies access tokens with the secret it shares with auth-service.
+- **auth-service:** registration, login, logout and password change. Issues short-lived JWT access tokens (HS256), returned in the response body, and refresh tokens, sent only as an HttpOnly, SameSite cookie. Each token carries a `type` claim, so a refresh token can't be used as an access token. Passwords are stored as bcrypt hashes.
+- **temperature-service:** CRUD for series and measurements, filtering by time and series, and range validation. It accepts only access tokens, verified with the secret it shares with auth-service.
 - Both services use a ports-and-adapters (hexagonal) package layout, and database access goes through Micronaut Data repositories.
 - API contracts: [`openapi-auth.yml`](auth-service/openapi-auth.yml) and [`openapi-temperature.yml`](temperature-service/openapi-temperature.yml).
 
@@ -76,7 +76,9 @@ docker exec -i postgres psql -U postgres -d temperature_monitoring < infrastruct
 
 Stop everything with `./end.sh` in `infrastructure/`.
 
-The `.env.*.example` files hold development defaults and placeholders. Before deploying, copy `infrastructure/.env.prod.example` to `.env.prod`, set your domain, and generate a real `JWT_SECRET` (at least 32 characters).
+The `.env.*.example` files hold development defaults and placeholders, including the database passwords: no credentials are stored in the repository. Before deploying, copy `infrastructure/.env.prod.example` to `.env.prod`, set your domain, generate a real `JWT_SECRET` (at least 32 characters) and choose strong database passwords.
+
+PostgreSQL runs `init.sql` and `create-app-users.sh` only when it starts with an empty data volume. To apply a schema or password change locally, remove the volume with `docker compose -f docker-compose-dev.yml down -v` and start again.
 
 ## Deployment
 

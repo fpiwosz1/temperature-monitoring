@@ -98,12 +98,9 @@ components:
       required:
       - accessToken
       - expiresInMs
-      - refreshToken
       type: object
       properties:
         accessToken:
-          type: string
-        refreshToken:
           type: string
         expiresInMs:
           type: integer

@@ -7,11 +7,14 @@ services:
       - "5432:5432"
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=root
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=temperature_monitoring
+      - AUTH_DB_PASSWORD=${AUTH_DB_PASSWORD}
+      - TEMP_DB_PASSWORD=${TEMP_DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/create-app-users.sh:/docker-entrypoint-initdb.d/02-create-app-users.sh:ro
     networks:
       - appnet
     healthcheck:
@@ -35,7 +38,7 @@ services:
       - DB_PORT=5432
       - DB_NAME=temperature_monitoring
       - DB_USER=authuser
-      - DB_PASSWORD=auth_password
+      - DB_PASSWORD=${AUTH_DB_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
     depends_on:
       postgres:
@@ -56,7 +59,7 @@ services:
       - DB_PORT=5432
       - DB_NAME=temperature_monitoring
       - DB_USER=tempuser
-      - DB_PASSWORD=temp_password
+      - DB_PASSWORD=${TEMP_DB_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
     ports:
       - "8082:8082"
