@@ -61,10 +61,7 @@ class AuthFlowIntegrationTest implements TestPropertyProvider {
                 "datasources.default.password", POSTGRES.getPassword(),
                 "datasources.default.driverClassName", "org.postgresql.Driver",
                 "datasources.default.db-type", "postgresql",
-                "jwt.secret", "integration-test-secret-that-is-long-enough-for-hs256",
-                "jwt.access-token-expiration-ms", "900000",
-                "jwt.refresh-token-expiration-ms", "604800000",
-                "auth.cookie.path", "/");
+                "jwt.secret", "integration-test-secret-that-is-long-enough-for-hs256");
     }
 
     @Test
