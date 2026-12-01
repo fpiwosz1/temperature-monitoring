@@ -6,6 +6,7 @@ import java.util.List;
 import edu.pw.tempmeasuring.adapters.in.web.dto.CreateMeasurementRequest;
 import edu.pw.tempmeasuring.adapters.in.web.dto.MeasurementDto;
 import edu.pw.tempmeasuring.adapters.in.web.dto.UpdateMeasurementRequest;
+import io.micronaut.core.annotation.Nullable;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.*;
@@ -17,9 +18,9 @@ public interface MeasurementsApi {
 
     @Get(produces = MediaType.APPLICATION_JSON)
     @Operation(summary = "List measurements with optional filters")
-    HttpResponse<List<MeasurementDto>> list(@QueryValue(value = "seriesIds", defaultValue = "") List<Long> seriesIds,
-            @QueryValue(value = "from", defaultValue = "") OffsetDateTime from,
-            @QueryValue(value = "to", defaultValue = "") OffsetDateTime to);
+    HttpResponse<List<MeasurementDto>> list(@Nullable(inherited = true) @QueryValue("seriesIds") List<Long> seriesIds,
+            @Nullable(inherited = true) @QueryValue("from") OffsetDateTime from,
+            @Nullable(inherited = true) @QueryValue("to") OffsetDateTime to);
 
     @Get(uri = "/{id}", produces = MediaType.APPLICATION_JSON)
     @Operation(summary = "Get measurement by id")
