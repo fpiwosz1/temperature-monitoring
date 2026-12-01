@@ -100,7 +100,7 @@ class TemperatureApiIntegrationTest implements TestPropertyProvider {
     }
 
     @Test
-    void measurementsCanBeFilteredBySeriesAndTimeRange() {
+    void measurementsCanBeFilteredBySeriesWithAnOptionalTimeRange() {
         long kitchen = createSeries("Kitchen", -10, 40);
         long garage = createSeries("Garage", -10, 40);
         createMeasurement(kitchen, 20.0, "2026-02-01T08:00:00Z");
@@ -108,14 +108,9 @@ class TemperatureApiIntegrationTest implements TestPropertyProvider {
         createMeasurement(kitchen, 22.0, "2026-02-01T10:00:00Z");
         createMeasurement(garage, 5.0, "2026-02-01T09:00:00Z");
 
-        List<Map<String, Object>> found = client.toBlocking()
-                .retrieve(HttpRequest.GET("/api/v1/measurements?seriesIds=" + kitchen
-                        + "&from=2026-02-01T08:30:00Z&to=2026-02-01T10:00:00Z"),
-                        Argument.listOf(Argument.mapOf(String.class, Object.class)));
-
-        assertEquals(List.of(21.0, 22.0), found.stream()
-                .map(m -> ((Number) m.get("value")).doubleValue())
-                .toList());
+        assertEquals(List.of(21.0, 22.0), measurementValues(
+                "seriesIds=" + kitchen + "&from=2026-02-01T08:30:00Z&to=2026-02-01T10:00:00Z"));
+        assertEquals(List.of(20.0, 21.0, 22.0), measurementValues("seriesIds=" + kitchen));
     }
 
     @Test
@@ -126,10 +121,7 @@ class TemperatureApiIntegrationTest implements TestPropertyProvider {
         assertEquals(HttpStatus.NO_CONTENT,
                 statusOf(HttpRequest.DELETE("/api/v1/series/" + seriesId)
                         .bearerAuth(token("access"))));
-        List<Map<String, Object>> remaining = client.toBlocking()
-                .retrieve(HttpRequest.GET("/api/v1/measurements?seriesIds=" + seriesId),
-                        Argument.listOf(Argument.mapOf(String.class, Object.class)));
-        assertTrue(remaining.isEmpty());
+        assertTrue(measurementValues("seriesIds=" + seriesId).isEmpty());
     }
 
     @Test
@@ -154,6 +146,15 @@ class TemperatureApiIntegrationTest implements TestPropertyProvider {
     private HttpStatus createMeasurement(long seriesId, double value, String timestamp) {
         return statusOf(authorizedPost("/api/v1/measurements",
                 Map.of("seriesId", seriesId, "value", value, "timestamp", timestamp, "label", "test")));
+    }
+
+    private List<Double> measurementValues(String query) {
+        List<Map<String, Object>> measurements = client.toBlocking()
+                .retrieve(HttpRequest.GET("/api/v1/measurements?" + query),
+                        Argument.listOf(Argument.mapOf(String.class, Object.class)));
+        return measurements.stream()
+                .map(m -> ((Number) m.get("value")).doubleValue())
+                .toList();
     }
 
     private static Map<String, Object> seriesBody(String name, double min, double max, String color) {
